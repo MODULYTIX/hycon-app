@@ -1,12 +1,20 @@
 // Espejo de lo que devuelve el backend en /api/v1/orders
 export type MetodoPago = 'tarjeta' | 'yape' | 'whatsapp';
 
+/** Si la linea todavia admite devolucion. Solo la traen los cursos */
+export interface DevolucionDeLinea {
+  devolvible: boolean;
+  motivo: string | null;
+  explicacion: string;
+}
+
 export interface LineaPedido {
   tipo: 'producto' | 'curso';
   nombre: string;
   cantidad: number;
   precio: number;
   total: number;
+  devolucion: DevolucionDeLinea | null;
 }
 
 /** Comprobante que pide el cliente. La factura necesita RUC y razon social. */

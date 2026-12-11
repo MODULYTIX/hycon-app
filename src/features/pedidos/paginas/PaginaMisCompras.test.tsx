@@ -38,7 +38,7 @@ const pagado: Pedido = {
   total: 39.8,
   createdAt: '2026-10-07T12:00:00.000Z',
   comprobante: { tipo: 'boleta', ruc: null, razonSocial: null },
-  items: [{ tipo: 'producto', nombre: 'Caja de carton 40x40', cantidad: 2, precio: 19.9, total: 39.8 }],
+  items: [{ tipo: 'producto', nombre: 'Caja de carton 40x40', cantidad: 2, precio: 19.9, total: 39.8, devolucion: null }],
 };
 
 const pendiente: Pedido = {
@@ -50,7 +50,7 @@ const pendiente: Pedido = {
   descuento: 0,
   subtotal: 149,
   total: 149,
-  items: [{ tipo: 'curso', nombre: 'Logistica de ultima milla', cantidad: 1, precio: 149, total: 149 }],
+  items: [{ tipo: 'curso', nombre: 'Logistica de ultima milla', cantidad: 1, precio: 149, total: 149, devolucion: { devolvible: true, motivo: null, explicacion: 'Puedes pedir la devolución durante 6 días más, mientras no veas ninguna parte.' } }],
 };
 
 const pagina = (elementos: Pedido[], extra = {}) => ({
@@ -211,5 +211,48 @@ describe('filtros de mis compras', () => {
 
     expect(await screen.findByText(/ninguna compra coincide/i)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /ver el catálogo/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('devolución de un curso comprado', () => {
+  it('muestra el plazo que le queda al cliente', async () => {
+    vi.mocked(api.listarMisPedidosApi).mockResolvedValue(pagina([pendiente]));
+    renderizar();
+
+    expect(
+      await screen.findByText(/puedes pedir la devolución durante 6 días más/i)
+    ).toBeInTheDocument();
+  });
+
+  it('explica por qué ya no se puede devolver, sin tecnicismos', async () => {
+    vi.mocked(api.listarMisPedidosApi).mockResolvedValue(
+      pagina([
+        {
+          ...pendiente,
+          items: [
+            {
+              ...pendiente.items[0],
+              devolucion: {
+                devolvible: false,
+                motivo: 'contenido visto',
+                explicacion: 'Ya empezaste a ver este curso, así que no admite devolución.',
+              },
+            },
+          ],
+        },
+      ])
+    );
+    renderizar();
+
+    expect(await screen.findByText(/ya empezaste a ver este curso/i)).toBeInTheDocument();
+    expect(screen.queryByText(/contenido visto/i)).toBeNull();
+  });
+
+  it('no dice nada de devoluciones en una línea de producto', async () => {
+    vi.mocked(api.listarMisPedidosApi).mockResolvedValue(pagina([pagado]));
+    renderizar();
+
+    await screen.findByText(/caja de carton 40x40/i);
+    expect(screen.queryByText(/devolución/i)).toBeNull();
   });
 });

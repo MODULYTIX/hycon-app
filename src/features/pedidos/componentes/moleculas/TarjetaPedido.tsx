@@ -86,6 +86,15 @@ export default function TarjetaPedido({ pedido }: { pedido: Pedido }) {
                   {formatearPrecio(linea.precio)} por unidad
                 </span>
               )}
+              {/* La regla de devolucion la aplica el servidor: antes era un
+                  texto en la pagina de Devoluciones que decidia una persona */}
+              {linea.devolucion && (
+                <span
+                  className={`block text-[12px] ${linea.devolucion.devolvible ? 'text-primary' : 'text-g-50'}`}
+                >
+                  {linea.devolucion.explicacion}
+                </span>
+              )}
             </span>
 
             <span className="shrink-0 tabular-nums font-medium text-g-80">

@@ -21,7 +21,7 @@ const pedidoGuardado: Pedido = {
   total: 39.8,
   createdAt: '2026-10-07T12:00:00.000Z',
   comprobante: { tipo: 'boleta', ruc: null, razonSocial: null },
-  items: [{ tipo: 'producto', nombre: 'Caja de carton', cantidad: 2, precio: 19.9, total: 39.8 }],
+  items: [{ tipo: 'producto', nombre: 'Caja de carton', cantidad: 2, precio: 19.9, total: 39.8, devolucion: null }],
 };
 
 const alPagar = vi.fn();
