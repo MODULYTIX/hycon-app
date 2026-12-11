@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import ModalPago from './ModalPago';
@@ -14,8 +14,8 @@ const items: ItemPedido[] = [{ tipo: 'producto', uuid: UUID, cantidad: 2 }];
 const pedidoGuardado: Pedido = {
   uuid: '0192f0aa-1111-7000-8000-000000000001',
   codigo: 'PED-0192F0',
-  estadoPago: 'pagado',
-  metodoPago: 'tarjeta',
+  estadoPago: 'pendiente',
+  metodoPago: 'whatsapp',
   subtotal: 51.8,
   descuento: 12,
   total: 39.8,
@@ -32,159 +32,83 @@ const renderizar = () =>
     </MemoryRouter>
   );
 
-const rellenarTarjeta = async (
-  usuario: ReturnType<typeof userEvent.setup>,
-  numero = '4111111111111111'
-) => {
-  await usuario.type(screen.getByLabelText(/número de tarjeta/i), numero);
-  await usuario.type(screen.getByLabelText(/titular/i), 'Esau Morales');
-  await usuario.type(screen.getByLabelText(/vencimiento/i), '1230');
-  await usuario.type(screen.getByLabelText(/cvv/i), '123');
-};
-
 describe('ModalPago', () => {
   beforeEach(() => {
+    alPagar.mockClear();
     vi.mocked(api.crearPedidoApi).mockResolvedValue(pedidoGuardado);
   });
 
-  it('abre en tarjeta y muestra el total a cobrar', () => {
+  it('muestra el total y explica como se coordina el pago', () => {
     renderizar();
 
-    expect(screen.getByRole('button', { name: /pagar .*39\.80/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/número de tarjeta/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Confirmar pedido' })).toBeInTheDocument();
+    expect(screen.getByText(/39\.80/)).toBeInTheDocument();
+    expect(screen.getByText(/coordinar el pago y la agencia de envío/i)).toBeInTheDocument();
   });
 
-  it('da formato al numero y reconoce la marca mientras se escribe', async () => {
-    const usuario = userEvent.setup({ delay: null });
+  // Mientras no haya pasarela, pedir datos de tarjeta prometia un cobro que no existia
+  it('no pide ningun dato de tarjeta', () => {
     renderizar();
 
-    await usuario.type(screen.getByLabelText(/número de tarjeta/i), '4111111111111111');
-
-    expect(screen.getByLabelText(/número de tarjeta/i)).toHaveValue('4111 1111 1111 1111');
-    expect(screen.getByLabelText('visa')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/número de tarjeta/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/cvv/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/vencimiento/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/no pedimos datos de tarjeta/i)).toBeInTheDocument();
   });
 
-  it('no cobra si la tarjeta no pasa la validacion', async () => {
-    const usuario = userEvent.setup({ delay: null });
+  it('registra el pedido por WhatsApp y avisa al carrito', async () => {
+    const usuario = userEvent.setup();
     renderizar();
 
-    await rellenarTarjeta(usuario, '4111111111111112');
-    await usuario.click(screen.getByRole('button', { name: /pagar/i }));
+    await usuario.click(screen.getByRole('button', { name: /^confirmar pedido$/i }));
 
-    expect(await screen.findByText(/revisa el número de la tarjeta/i)).toBeInTheDocument();
-    expect(api.crearPedidoApi).not.toHaveBeenCalled();
-  });
-
-  it('con la tarjeta correcta guarda la compra y confirma el pago', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    renderizar();
-
-    await rellenarTarjeta(usuario);
-    await usuario.click(screen.getByRole('button', { name: /pagar/i }));
-
-    // Mientras autoriza, el boton queda bloqueado
-    expect(await screen.findByRole('button', { name: /autorizando el pago/i })).toBeDisabled();
-
-    expect(await screen.findByRole('heading', { name: 'Pago aprobado' }, { timeout: 4000 })).toBeInTheDocument();
-    expect(api.crearPedidoApi).toHaveBeenCalledWith('tarjeta', items);
+    await waitFor(() => expect(api.crearPedidoApi).toHaveBeenCalledWith('whatsapp', items));
     expect(alPagar).toHaveBeenCalledWith(pedidoGuardado);
+  });
+
+  it('al terminar muestra el codigo del pedido y que queda pendiente de pago', async () => {
+    const usuario = userEvent.setup();
+    renderizar();
+
+    await usuario.click(screen.getByRole('button', { name: /^confirmar pedido$/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Pedido registrado' })).toBeInTheDocument();
     expect(screen.getByText('PED-0192F0')).toBeInTheDocument();
-    // Del numero solo se recuerdan los ultimos cuatro digitos
-    expect(screen.getByText('···· 1111')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /ver mis compras/i })).toHaveAttribute(
-      'href',
-      '/historial-de-compras'
-    );
+    expect(screen.getByText('Pendiente de pago')).toBeInTheDocument();
   });
 
-  it('Yape pide el codigo de aprobacion de seis digitos', async () => {
-    const usuario = userEvent.setup({ delay: null });
+  it('ofrece escribir por WhatsApp con el pedido ya dentro del mensaje', async () => {
+    const usuario = userEvent.setup();
     renderizar();
 
-    await usuario.click(screen.getByRole('button', { name: /yape/i }));
-    expect(screen.getByRole('img', { name: /código para escanear/i })).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: /^confirmar pedido$/i }));
+    await screen.findByRole('heading', { name: 'Pedido registrado' });
 
-    await usuario.type(screen.getByLabelText(/código de aprobación/i), '123');
-    await usuario.click(screen.getByRole('button', { name: /pagar/i }));
-
-    expect(await screen.findByText(/son 6 dígitos/i)).toBeInTheDocument();
-    expect(api.crearPedidoApi).not.toHaveBeenCalled();
-
-    await usuario.type(screen.getByLabelText(/código de aprobación/i), '456');
-    await usuario.click(screen.getByRole('button', { name: /pagar/i }));
-
-    await waitFor(() => expect(api.crearPedidoApi).toHaveBeenCalledWith('yape', items));
+    const enlace = screen.getByRole('link', { name: /escribir por whatsapp/i });
+    expect(enlace).toHaveAttribute('href', expect.stringContaining('wa.me'));
+    expect(decodeURIComponent(enlace.getAttribute('href') ?? '')).toContain('PED-0192F0');
   });
 
-  it('por WhatsApp el pedido queda pendiente y ofrece escribirnos', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    vi.mocked(api.crearPedidoApi).mockResolvedValue({
-      ...pedidoGuardado,
-      estadoPago: 'pendiente',
-      metodoPago: 'whatsapp',
-    });
+  it('si el servidor falla lo dice y no avisa al carrito', async () => {
+    const usuario = userEvent.setup();
+    vi.mocked(api.crearPedidoApi).mockRejectedValue(new Error('No hay stock suficiente'));
     renderizar();
 
-    await usuario.click(screen.getByRole('button', { name: /whatsapp/i }));
-    await usuario.click(screen.getByRole('button', { name: /confirmar pedido/i }));
+    await usuario.click(screen.getByRole('button', { name: /^confirmar pedido$/i }));
 
-    expect(
-      await screen.findByRole('heading', { name: 'Pedido registrado' }, { timeout: 4000 })
-    ).toBeInTheDocument();
-    const enlace = screen.getByRole('link', { name: /escribir por whatsapp/i }).getAttribute('href') as string;
-    expect(new URL(enlace).searchParams.get('text')).toContain('PED-0192F0');
-  });
-
-  it('muestra el motivo si el backend rechaza la compra', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    vi.mocked(api.crearPedidoApi).mockRejectedValue(new Error('Solo quedan 1 unidades de "Caja"'));
-    renderizar();
-
-    await rellenarTarjeta(usuario);
-    await usuario.click(screen.getByRole('button', { name: /pagar/i }));
-
-    const aviso = await screen.findByRole('alert', {}, { timeout: 4000 });
-    expect(aviso).toHaveTextContent(/solo quedan 1/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no hay stock suficiente/i);
     expect(alPagar).not.toHaveBeenCalled();
-    // Se puede corregir y reintentar
-    expect(screen.getByRole('button', { name: /pagar/i })).toBeEnabled();
   });
 
-  it('el detalle de la tarjeta no viaja al backend', async () => {
-    const usuario = userEvent.setup({ delay: null });
+  // Dos clics seguidos no pueden crear dos pedidos
+  it('no registra el pedido dos veces', async () => {
+    const usuario = userEvent.setup();
     renderizar();
+    const boton = screen.getByRole('button', { name: /^confirmar pedido$/i });
 
-    await rellenarTarjeta(usuario);
-    await usuario.click(screen.getByRole('button', { name: /pagar/i }));
+    await usuario.click(boton);
+    await usuario.click(boton);
 
-    await waitFor(() => expect(api.crearPedidoApi).toHaveBeenCalled());
-    const enviado = JSON.stringify(vi.mocked(api.crearPedidoApi).mock.calls[0]);
-    expect(enviado).not.toContain('4111');
-    expect(enviado).not.toContain('123');
-  });
-
-  it('cerrado no pinta nada', () => {
-    render(
-      <MemoryRouter>
-        <ModalPago abierto={false} onCerrar={vi.fn()} total={10} items={items} onPagado={alPagar} />
-      </MemoryRouter>
-    );
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-});
-
-describe('ModalPago: resumen', () => {
-  it('cada metodo tiene su propia pantalla', async () => {
-    const usuario = userEvent.setup({ delay: null });
-    renderizar();
-    const dialogo = within(screen.getByRole('dialog'));
-
-    await usuario.click(dialogo.getByRole('button', { name: /yape/i }));
-    expect(dialogo.queryByLabelText(/número de tarjeta/i)).not.toBeInTheDocument();
-
-    await usuario.click(dialogo.getByRole('button', { name: /tarjeta/i }));
-    expect(dialogo.getByLabelText(/número de tarjeta/i)).toBeInTheDocument();
-    expect(dialogo.queryByLabelText(/código de aprobación/i)).not.toBeInTheDocument();
+    await waitFor(() => expect(api.crearPedidoApi).toHaveBeenCalledTimes(1));
   });
 });

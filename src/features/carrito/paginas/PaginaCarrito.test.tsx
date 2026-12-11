@@ -75,7 +75,7 @@ const pedidoGuardado: Pedido = {
   uuid: '0192f0aa-1111-7000-8000-000000000001',
   codigo: 'PED-0192F0',
   estadoPago: 'pagado',
-  metodoPago: 'tarjeta',
+  metodoPago: 'whatsapp',
   subtotal: 51.8,
   descuento: 12,
   total: 39.8,
@@ -235,11 +235,11 @@ describe('PaginaCarrito', () => {
     await usuario.type(within(acceso).getByLabelText(/^contrase[nñ]a$/i), 'Cliente2026');
     await usuario.click(within(acceso).getByRole('button', { name: /^iniciar sesi[oó]n$/i }));
 
-    // Sin volver a pulsar nada, se abre la pasarela
-    expect(await screen.findByRole('heading', { name: 'Pago seguro' })).toBeInTheDocument();
+    // Sin volver a pulsar nada, se abre el cierre de la compra
+    expect(await screen.findByRole('heading', { name: 'Confirmar pedido' })).toBeInTheDocument();
   });
 
-  it('con sesion abierta pagar lleva directo a la pasarela con el total', async () => {
+  it('con sesion abierta pagar lleva directo al cierre con el total', async () => {
     const usuario = userEvent.setup({ delay: null });
     conSesion();
     agregarAlCarrito({ tipo: 'producto', uuid: CAJA, cantidad: 2 }, 3);
@@ -248,8 +248,10 @@ describe('PaginaCarrito', () => {
 
     await usuario.click(screen.getByRole('button', { name: /ir a pagar/i }));
 
-    expect(await screen.findByRole('heading', { name: 'Pago seguro' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /pagar .*39\.80/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Confirmar pedido' })).toBeInTheDocument();
+    // El total sale en el resumen del carrito y en el modal: se mira el del modal
+    const cierre = within(screen.getByRole('dialog'));
+    expect(cierre.getByText(/39\.80/)).toBeInTheDocument();
   });
 
   it('al completar el pago el carrito se vacia', async () => {
@@ -260,17 +262,14 @@ describe('PaginaCarrito', () => {
     await screen.findByRole('heading', { name: caja.name });
 
     await usuario.click(screen.getByRole('button', { name: /ir a pagar/i }));
-    await screen.findByRole('heading', { name: 'Pago seguro' });
-    await usuario.type(screen.getByLabelText(/número de tarjeta/i), '4111111111111111');
-    await usuario.type(screen.getByLabelText(/titular/i), 'Ana Quispe');
-    await usuario.type(screen.getByLabelText(/vencimiento/i), '1230');
-    await usuario.type(screen.getByLabelText(/cvv/i), '123');
-    await usuario.click(screen.getByRole('button', { name: /pagar s\//i }));
+    await screen.findByRole('heading', { name: 'Confirmar pedido' });
+    await usuario.click(screen.getByRole('button', { name: /^confirmar pedido$/i }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Pago aprobado' }, { timeout: 4000 })
+      await screen.findByRole('heading', { name: 'Pedido registrado' }, { timeout: 4000 })
     ).toBeInTheDocument();
-    expect(pedidosApi.crearPedidoApi).toHaveBeenCalledWith('tarjeta', [
+    // Mientras no haya pasarela, el unico metodo es coordinar por WhatsApp
+    expect(pedidosApi.crearPedidoApi).toHaveBeenCalledWith('whatsapp', [
       { tipo: 'producto', uuid: CAJA, cantidad: 2 },
     ]);
     // La compra queda en la cuenta, no en el navegador
