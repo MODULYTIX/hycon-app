@@ -8,6 +8,7 @@ import { resumenDe } from '@/features/publicaciones/utilidades/resumen';
 import { usePublicacionesPublicas } from '@/features/publicaciones/hooks/usePublicacionesPublicas';
 import { obtenerPublicacionApi } from '@/features/publicaciones/servicios/publicaciones.api';
 import type { Publicacion } from '@/features/publicaciones/tipos/publicacion.tipos';
+import { enlaceWhatsapp } from '@/features/legal/datos-empresa';
 
 export default function PaginaDetallePublicacion() {
   const { slug = '' } = useParams();
@@ -111,7 +112,7 @@ export default function PaginaDetallePublicacion() {
               {publicacion.views} {publicacion.views === 1 ? 'lectura' : 'lecturas'}
             </p>
             <a
-              href={`https://wa.me/51902665565?text=${encodeURIComponent(`Hola Hycon, leí el artículo "${publicacion.title}" y quisiera más información.`)}`}
+              href={enlaceWhatsapp(`Hola Hycon, leí el artículo "${publicacion.title}" y quisiera más información.`)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-[13px] font-medium text-white transition-colors hover:bg-marca-oscuro"

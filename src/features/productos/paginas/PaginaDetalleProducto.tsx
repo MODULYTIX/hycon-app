@@ -10,6 +10,7 @@ import type { ProductoDetalle } from '@/features/productos/tipos/producto.tipos'
 import { formatearPrecio } from '@/shared/utilidades/formato';
 import { esUuid } from '@/shared/utilidades/identificador';
 import { agregarAlCarrito } from '@/features/carrito/servicios/carrito.almacen';
+import { enlaceWhatsapp } from '@/features/legal/datos-empresa';
 
 export default function PaginaDetalleProducto() {
   const [pideAcceso, setPideAcceso] = useState(false);
@@ -96,7 +97,7 @@ export default function PaginaDetalleProducto() {
   // Del final del uuid: su cabecera es la hora de alta y dos productos creados
   // el mismo dia compartirian referencia
   const codigo = `HY-${producto.uuid.slice(-6).toUpperCase()}`;
-  const consultaUrl = `https://wa.me/51902665565?text=${encodeURIComponent(`Hola, quisiera más información sobre ${producto.name} (${codigo}).`)}`;
+  const consultaUrl = enlaceWhatsapp(`Hola, quisiera más información sobre ${producto.name} (${codigo}).`);
   const datosProducto = [
     { etiqueta: 'Marca', valor: producto.brand || 'Por confirmar' },
     { etiqueta: 'Modelo', valor: producto.model || 'Por confirmar' },

@@ -5,6 +5,7 @@ import portada from '@/assets/images/banners/contactanos.webp';
 import FormularioCotizacion from '@/features/contacto/componentes/organismos/FormularioCotizacion';
 import '@/features/productos/paginas/catalogo-productos.css';
 import './contacto.css';
+import { EMPRESA } from '@/features/legal/datos-empresa';
 
 export default function PaginaContacto() {
   return (
@@ -25,10 +26,10 @@ export default function PaginaContacto() {
         <aside className="contacto-ayuda" aria-labelledby="titulo-ayuda-contacto">
           <h2 id="titulo-ayuda-contacto">¿En qué te ayudamos?</h2>
           <nav className="contacto-tarjetas" aria-label="Canales de ayuda y catálogos">
-            <a href="https://wa.me/51902665565" target="_blank" rel="noreferrer">
+            <a href={EMPRESA.whatsapp} target="_blank" rel="noreferrer">
               <span className="contacto-insignia" aria-hidden="true"><Icon icon="ic:baseline-whatsapp" width="24" /></span>
               <strong>Escríbenos por WhatsApp</strong>
-              <span>+51 902 665 565</span>
+              <span>+51 {EMPRESA.telefono}</span>
             </a>
             <Link to={RUTAS.productos}>
               <span className="contacto-insignia" aria-hidden="true"><Icon icon="solar:box-linear" width="24" /></span>

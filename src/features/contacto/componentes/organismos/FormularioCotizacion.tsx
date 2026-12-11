@@ -11,8 +11,9 @@ import type {
   Cotizacion,
   EvaluacionErgonomica,
 } from '@/features/contacto/tipos/cotizacion.tipos';
+import { EMPRESA } from '@/features/legal/datos-empresa';
 
-const WHATSAPP = '51902665565';
+const WHATSAPP = EMPRESA.whatsapp.replace('https://wa.me/', '');
 
 const EVALUACIONES_BASE: EvaluacionErgonomica[] = [
   {

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { RUTAS } from '@/app/rutas/rutas';
 import logoM3 from '@/assets/images/m3biznovatech.svg';
 import logo from '@/assets/images/home/logo-transparente.png';
+import { EMPRESA } from '@/features/legal/datos-empresa';
 
 const enlaces = [
   { titulo: 'Productos', ruta: RUTAS.productos },
@@ -25,12 +26,21 @@ export default function PiePagina() {
           <h2>¿Necesitas ayuda para elegir?</h2>
           <p>Conversemos sobre los productos que buscas para tu espacio de trabajo.</p>
           <ul className="hy-footer-redes">
-            <li><a href="https://wa.me/51902665565" target="_blank" rel="noreferrer">
+            <li><a href={EMPRESA.whatsapp} target="_blank" rel="noreferrer">
               <Icon icon="mdi:whatsapp" width="18" aria-hidden /> Escríbenos por WhatsApp
             </a></li>
             <li><a href="https://www.facebook.com/profile.php?id=100063509954652" target="_blank" rel="noreferrer">
               <Icon icon="ic:baseline-facebook" width="18" aria-hidden /> Búscanos en Facebook
             </a></li>
+            <li><a href={`mailto:${EMPRESA.correo}`}>
+              <Icon icon="solar:letter-linear" width="18" aria-hidden /> {EMPRESA.correo}
+            </a></li>
+            <li><a href={`tel:+51${EMPRESA.telefono.replace(/\s/g, '')}`}>
+              <Icon icon="solar:phone-linear" width="18" aria-hidden /> +51 {EMPRESA.telefono}
+            </a></li>
+            <li className="hy-footer-direccion">
+              <Icon icon="solar:map-point-linear" width="18" aria-hidden /> {EMPRESA.direccionFiscal}
+            </li>
           </ul>
         </div>
       </div>

@@ -17,9 +17,10 @@ import {
 import { formatearPrecio } from '@/shared/utilidades/formato';
 import { RUTAS } from '@/app/rutas/rutas';
 import type { ItemPedido, MetodoPago, Pedido } from '@/features/pedidos/tipos/pedido.tipos';
+import { EMPRESA, enlaceWhatsapp } from '@/features/legal/datos-empresa';
 
 const ID_TITULO = 'titulo-modal-pago';
-const TELEFONO = '902 665 565';
+const TELEFONO = EMPRESA.telefono;
 
 // Pausa corta antes de confirmar, el tiempo que tarda cualquier autorizacion
 const ESPERA_AUTORIZACION = 1400;
@@ -108,9 +109,9 @@ export default function ModalPago({ abierto, onCerrar, total, items, onPagado }:
   };
 
   const mensajeWhatsapp = pedido
-    ? `https://wa.me/51902665565?text=${encodeURIComponent(
+    ? enlaceWhatsapp(
         `Hola Hycon, acabo de registrar el pedido ${pedido.codigo} por ${formatearPrecio(pedido.total)}.`
-      )}`
+      )
     : '';
 
   return (

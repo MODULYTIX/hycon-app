@@ -15,6 +15,7 @@ import { esUuid } from '@/shared/utilidades/identificador';
 import { fuenteDeLeccion, inicioDeLeccion } from '@/features/cursos/utilidades/video-leccion';
 import type { Curso } from '@/features/cursos/tipos/curso.tipos';
 import type { Leccion, Temario, TipoVideo } from '@/features/cursos/tipos/leccion.tipos';
+import { enlaceWhatsapp } from '@/features/legal/datos-empresa';
 
 // Lo que se esta reproduciendo: una leccion del temario o el avance del curso
 interface EnPantalla {
@@ -141,7 +142,7 @@ export default function PaginaDetalleCurso() {
   const duracionTotal = minutosTemario > 0 ? minutosTemario : curso.durationMinutes;
   const precioFinal = curso.discountPrice ?? curso.price;
   const enOferta = curso.discountPrice !== null && curso.discountPrice < curso.price;
-  const consultaUrl = `https://wa.me/51902665565?text=${encodeURIComponent(`Hola, quisiera más información sobre el curso «${curso.name}».`)}`;
+  const consultaUrl = enlaceWhatsapp(`Hola, quisiera más información sobre el curso «${curso.name}».`);
   const parrafos = curso.description?.trim().split(/\n\s*\n/).filter(Boolean) ?? [];
   // Sin miniatura propia se usa la del video
   const portada = curso.thumbnailUrl ?? (curso.youtubeId ? miniaturaYoutube(curso.youtubeId) : null);

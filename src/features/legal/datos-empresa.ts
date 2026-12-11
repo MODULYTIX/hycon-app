@@ -12,8 +12,8 @@ export const EMPRESA = {
   ruc: '20610472398',
   direccionFiscal: 'Av. Venezuela Nro. 132, Arequipa, Arequipa, Peru',
   correo: 'info@hycon.lat',
-  telefono: '902 665 565',
-  whatsapp: 'https://wa.me/51902665565',
+  telefono: '987 704 197',
+  whatsapp: 'https://wa.me/51987704197',
   // Dias calendario para resolver un reclamo. INDECOPI fija 15 dias habiles
   // como maximo; se puede prometer menos, nunca mas.
   diasRespuestaReclamo: 15,
@@ -23,3 +23,7 @@ export const EMPRESA = {
 
 export const hayDatosPendientes = (): boolean =>
   Object.values(EMPRESA).some((valor) => valor === 'PENDIENTE');
+
+/** Enlace de WhatsApp, con un mensaje ya escrito si se le pasa uno. */
+export const enlaceWhatsapp = (mensaje?: string): string =>
+  mensaje ? `${EMPRESA.whatsapp}?text=${encodeURIComponent(mensaje)}` : EMPRESA.whatsapp;

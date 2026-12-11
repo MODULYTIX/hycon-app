@@ -31,6 +31,7 @@
 .hy-footer-inferior { display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 15px; color: #a8c1bc; font-size: var(--hy-texto-control); letter-spacing: .04em; }
 .hy-footer-inferior a { color: #d8b77d; }
 /* Las paginas legales van juntas al pie: es donde las busca quien las busca */
+.hy-footer-direccion { display: flex; align-items: flex-start; gap: 8px; }
 .hy-footer-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .hy-footer-legal a { color: #a8c1bc; }
 .hy-footer-legal a:hover { color: #d8b77d; }
