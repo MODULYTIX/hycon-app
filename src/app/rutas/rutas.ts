@@ -15,6 +15,8 @@ export const RUTAS = {
   publicacionDetalle: '/publicaciones/:slug',
   acercaDe: '/acerca-de',
   contactanos: '/contactanos',
+  terminos: '/terminos-y-condiciones',
+  devoluciones: '/cambios-y-devoluciones',
   carrito: '/carrito',
   perfil: '/perfil',
   historial: '/historial-de-compras',

@@ -122,6 +122,8 @@ describe('todas las rutas abren su pagina', () => {
     ['acerca de', RUTAS.acercaDe, /acerca de hycon/i],
     ['contactanos', RUTAS.contactanos, /^contáctanos$/i],
     ['carrito', RUTAS.carrito, /^carrito de compras$/i],
+    ['terminos y condiciones', RUTAS.terminos, /^términos y condiciones$/i],
+    ['cambios y devoluciones', RUTAS.devoluciones, /^cambios y devoluciones$/i],
     ['verificar un certificado', '/certificados/HY-ABCD1234', /ana quispe flores/i],
     ['perfil', RUTAS.perfil, /mi cuenta/i],
     ['historial de compras', RUTAS.historial, /mis compras/i],

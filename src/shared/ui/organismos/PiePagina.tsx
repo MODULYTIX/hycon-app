@@ -35,6 +35,6 @@ export default function PiePagina() {
         </div>
       </div>
     </div>
-    <div className="hy-footer-inferior hy-contenedor"><span>© {new Date().getFullYear()} Hycon. Todos los derechos reservados.</span><p className="hy-footer-credito">Desarrollado por <a href="https://m3biznovatech.com/"><img src={logoM3} width={22} height={22} alt="" />M3Biznovatech</a></p></div>
+    <div className="hy-footer-inferior hy-contenedor"><span>© {new Date().getFullYear()} Hycon. Todos los derechos reservados.</span><nav className="hy-footer-legal" aria-label="Información legal"><Link to={RUTAS.terminos}>Términos y condiciones</Link><Link to={RUTAS.devoluciones}>Cambios y devoluciones</Link></nav><p className="hy-footer-credito">Desarrollado por <a href="https://m3biznovatech.com/"><img src={logoM3} width={22} height={22} alt="" />M3Biznovatech</a></p></div>
   </footer>;
 }

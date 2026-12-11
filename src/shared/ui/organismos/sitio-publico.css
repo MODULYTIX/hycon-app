@@ -30,6 +30,13 @@
 .hy-footer-contacto a { display: inline-flex; align-items: center; gap: 8px; border-bottom: 1px solid #d8b77d; padding-bottom: 7px; color: #e7d3ad; font-size: var(--hy-texto-base); font-weight: 700; }
 .hy-footer-inferior { display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 15px; color: #a8c1bc; font-size: var(--hy-texto-control); letter-spacing: .04em; }
 .hy-footer-inferior a { color: #d8b77d; }
+/* Las paginas legales van juntas al pie: es donde las busca quien las busca */
+.hy-footer-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.hy-footer-legal a { color: #a8c1bc; }
+.hy-footer-legal a:hover { color: #d8b77d; }
+@media (max-width: 640px) {
+  .hy-footer-inferior { flex-direction: column; align-items: flex-start; padding-block: 18px; }
+}
 @media (max-width: 950px) {
   .hy-header-inner { flex-wrap: wrap; gap: 0 20px; padding-top: 9px; }
   .hy-header-logo { order: 1; }
