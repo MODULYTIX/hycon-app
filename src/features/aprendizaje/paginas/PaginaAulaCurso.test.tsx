@@ -143,6 +143,18 @@ beforeEach(() => {
 });
 
 describe('aula del curso', () => {
+  it('se puede volver a mis cursos desde el aula', async () => {
+    renderizar();
+    await screen.findByRole('list', { name: /partes del curso/i });
+
+    const volver = screen.getByRole('link', { name: /volver a mis cursos/i });
+
+    expect(volver).toHaveAttribute('href', '/panel-de-cursos');
+    // Lo primero de la barra: entrar sin salida era el fallo
+    const barra = volver.parentElement as HTMLElement;
+    expect([...barra.querySelectorAll('a,button')][0]).toBe(volver);
+  });
+
   it('abre con la primera parte y el temario al lado', async () => {
     renderizar();
 

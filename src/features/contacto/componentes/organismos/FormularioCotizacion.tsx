@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import CasillaConsentimiento from '@/features/legal/componentes/CasillaConsentimiento';
+import { VERSION_CONSENTIMIENTO } from '@/features/legal/consentimiento';
 import { Icon } from '@iconify/react';
 import CampoTexto from '@/shared/ui/moleculas/CampoTexto';
 import CampoTextoLargo from '@/shared/ui/moleculas/CampoTextoLargo';
@@ -76,6 +78,8 @@ export default function FormularioCotizacion() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [enviada, setEnviada] = useState<Cotizacion | null>(null);
+  const [consiente, setConsiente] = useState(false);
+  const [errorConsentimiento, setErrorConsentimiento] = useState<string | undefined>();
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -108,7 +112,9 @@ export default function FormularioCotizacion() {
     evento.preventDefault();
     const fallos = revisar(campos);
     setErrores(fallos);
-    if (Object.keys(fallos).length > 0) return;
+    // Sin consentimiento no se manda: los datos de contacto son datos personales
+    setErrorConsentimiento(consiente ? undefined : 'Necesitamos tu autorización para contactarte');
+    if (Object.keys(fallos).length > 0 || !consiente) return;
 
     setEnviando(true);
     setError(null);
@@ -120,9 +126,11 @@ export default function FormularioCotizacion() {
         email: campos.email.trim(),
         message: campos.message.trim() || undefined,
         evaluaciones: evaluaciones.map((e) => e.codigo),
+        consentVersion: VERSION_CONSENTIMIENTO,
       });
       setEnviada(cotizacion);
       setCampos(VACIO);
+      setConsiente(false);
     } catch (fallo: unknown) {
       setError(fallo instanceof Error ? fallo.message : 'No se pudo enviar la solicitud');
     } finally {
@@ -270,6 +278,16 @@ export default function FormularioCotizacion() {
             <p className="leading-relaxed">{error}</p>
           </div>
         )}
+
+        <CasillaConsentimiento
+          id="cotizacion-consentimiento"
+          marcada={consiente}
+          error={errorConsentimiento}
+          onCambiar={(marcada) => {
+            setConsiente(marcada);
+            if (marcada) setErrorConsentimiento(undefined);
+          }}
+        />
 
         <button
           type="submit"

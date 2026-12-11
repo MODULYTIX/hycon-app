@@ -32,6 +32,9 @@ import PaginaVerificarCertificado from '@/features/aprendizaje/paginas/PaginaVer
 import PaginaContacto from '@/features/contacto/paginas/PaginaContacto';
 import PaginaTerminos from '@/features/legal/paginas/PaginaTerminos';
 import PaginaDevoluciones from '@/features/legal/paginas/PaginaDevoluciones';
+import PaginaLibroReclamaciones from '@/features/legal/paginas/PaginaLibroReclamaciones';
+import PaginaPrivacidad from '@/features/legal/paginas/PaginaPrivacidad';
+import PaginaCookies from '@/features/legal/paginas/PaginaCookies';
 const PaginaPanelProductos = lazy(() => import('@/features/administracion/paginas/PaginaPanelProductos'));
 const PaginaPanelCursos = lazy(() => import('@/features/administracion/paginas/PaginaPanelCursos'));
 const PaginaPanelPublicaciones = lazy(() => import('@/features/administracion/paginas/PaginaPanelPublicaciones'));
@@ -67,6 +70,9 @@ export default function RutasApp() {
           {/* Paginas legales exigidas para operar con pasarela de pago */}
           <Route path={RUTAS.terminos} element={<PaginaTerminos />} />
           <Route path={RUTAS.devoluciones} element={<PaginaDevoluciones />} />
+          <Route path={RUTAS.libroReclamaciones} element={<PaginaLibroReclamaciones />} />
+          <Route path={RUTAS.privacidad} element={<PaginaPrivacidad />} />
+          <Route path={RUTAS.cookies} element={<PaginaCookies />} />
 
             <Route path={RUTAS.carrito} element={<PaginaCarrito />} />
 

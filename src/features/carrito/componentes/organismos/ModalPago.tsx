@@ -5,7 +5,8 @@ import Modal from '@/shared/ui/organismos/Modal';
 import { crearPedidoApi } from '@/features/pedidos/servicios/pedidos.api';
 import { formatearPrecio } from '@/shared/utilidades/formato';
 import { RUTAS } from '@/app/rutas/rutas';
-import type { ItemPedido, Pedido } from '@/features/pedidos/tipos/pedido.tipos';
+import type { Comprobante, ItemPedido, Pedido } from '@/features/pedidos/tipos/pedido.tipos';
+import CampoTexto from '@/shared/ui/moleculas/CampoTexto';
 import { EMPRESA, enlaceWhatsapp } from '@/features/legal/datos-empresa';
 
 const ID_TITULO = 'titulo-modal-pago';
@@ -29,6 +30,10 @@ export default function ModalPago({ abierto, onCerrar, total, items, onPagado }:
   const [procesando, setProcesando] = useState(false);
   const [errorPago, setErrorPago] = useState<string | null>(null);
   const [pedido, setPedido] = useState<Pedido | null>(null);
+  const [tipo, setTipo] = useState<Comprobante['tipo']>('boleta');
+  const [ruc, setRuc] = useState('');
+  const [razonSocial, setRazonSocial] = useState('');
+  const [errorComprobante, setErrorComprobante] = useState<string | null>(null);
 
   // Cada vez que se abre, la pantalla empieza limpia
   useEffect(() => {
@@ -36,14 +41,30 @@ export default function ModalPago({ abierto, onCerrar, total, items, onPagado }:
     setErrorPago(null);
     setPedido(null);
     setProcesando(false);
+    setTipo('boleta');
+    setRuc('');
+    setRazonSocial('');
+    setErrorComprobante(null);
   }, [abierto]);
 
   const confirmar = async () => {
     if (procesando) return;
+
+    // Una factura sin RUC no se puede emitir: mejor pararlo aqui que al enviar
+    if (tipo === 'factura' && (!/^\d{11}$/.test(ruc.trim()) || razonSocial.trim().length < 3)) {
+      setErrorComprobante('Para la factura necesitamos el RUC de 11 dígitos y la razón social');
+      return;
+    }
+
+    setErrorComprobante(null);
     setProcesando(true);
     setErrorPago(null);
     try {
-      const guardado = await crearPedidoApi('whatsapp', items);
+      const comprobante: Comprobante =
+        tipo === 'factura'
+          ? { tipo, ruc: ruc.trim(), razonSocial: razonSocial.trim() }
+          : { tipo: 'boleta' };
+      const guardado = await crearPedidoApi('whatsapp', items, comprobante);
       setPedido(guardado);
       onPagado(guardado);
     } catch (fallo: unknown) {
@@ -116,10 +137,15 @@ export default function ModalPago({ abierto, onCerrar, total, items, onPagado }:
               Confirmar pedido
             </h2>
             <p className="mt-1 flex items-center justify-between gap-4 text-[13px] text-g-50">
-              <span>Total a pagar</span>
+              <span>Total de los artículos</span>
               <span className="text-[19px] font-semibold tabular-nums text-primary">
                 {formatearPrecio(total)}
               </span>
+            </p>
+            {/* El precio total con envio lo exige INDECOPI; como se cotiza caso
+                por caso, al menos se dice cuando se sabra y que no se cobra antes */}
+            <p className="mt-1 text-[12px] text-g-50">
+              IGV incluido. El envío se cotiza aparte y te decimos cuánto es antes de cobrarte.
             </p>
           </div>
 
@@ -137,6 +163,63 @@ export default function ModalPago({ abierto, onCerrar, total, items, onPagado }:
                 la agencia de envío. No se te cobra nada ahora.
               </p>
             </div>
+
+            <fieldset className="mt-5">
+              <legend className="text-[13px] font-medium text-g-80">Comprobante</legend>
+
+              <div className="mt-2 flex gap-2">
+                {(['boleta', 'factura'] as const).map((opcion) => (
+                  <label
+                    key={opcion}
+                    className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-[13.5px] capitalize transition-colors ${
+                      tipo === opcion
+                        ? 'border-primary bg-hy-5 font-medium text-primary'
+                        : 'border-g-20 text-g-70 hover:border-g-30'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="comprobante"
+                      value={opcion}
+                      checked={tipo === opcion}
+                      onChange={() => {
+                        setTipo(opcion);
+                        setErrorComprobante(null);
+                      }}
+                      className="size-4 text-primary focus:ring-primary"
+                    />
+                    {opcion}
+                  </label>
+                ))}
+              </div>
+
+              {tipo === 'factura' && (
+                <div className="mt-3 space-y-3">
+                  <CampoTexto
+                    id="pago-ruc"
+                    etiqueta="RUC"
+                    inputMode="numeric"
+                    maxLength={11}
+                    placeholder="20601234567"
+                    value={ruc}
+                    onChange={(evento) => setRuc(evento.target.value.replace(/\D/g, ''))}
+                  />
+                  <CampoTexto
+                    id="pago-razon-social"
+                    etiqueta="Razón social"
+                    placeholder="Nombre de la empresa"
+                    value={razonSocial}
+                    onChange={(evento) => setRazonSocial(evento.target.value)}
+                  />
+                </div>
+              )}
+
+              {errorComprobante && (
+                <p role="alert" className="mt-2 text-[12.5px] text-red-600">
+                  {errorComprobante}
+                </p>
+              )}
+            </fieldset>
 
             {errorPago && (
               <p

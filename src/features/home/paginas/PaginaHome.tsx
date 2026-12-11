@@ -80,14 +80,15 @@ export default function PaginaHome() {
 
     {masProductos.length > 0 && <section className="home-productos-seccion home-segunda-seleccion" aria-labelledby="home-mas-productos"><div className="hy-contenedor"><EncabezadoSeccion kicker="Sigue explorando" titulo="Más para tu espacio" enlace={RUTAS.productos} textoEnlace="Ver más productos" /><div id="home-mas-productos" className="sr-only">Más productos</div><ul className="home-productos-grid">{masProductos.map(p => <TarjetaProducto key={p.uuid} producto={p} variante="inicio" />)}</ul></div></section>}
 
-    <section className="home-cursos" aria-labelledby="home-cursos-titulo"><div className="hy-contenedor home-cursos-interior">
+    {/* Sin cursos publicados la seccion mandaba a una pagina vacia */}
+    {cursos.length > 0 && <section className="home-cursos" aria-labelledby="home-cursos-titulo"><div className="hy-contenedor home-cursos-interior">
       <div className="home-cursos-intro"><p className="home-kicker">Aprende con Hycon</p><h2 id="home-cursos-titulo">Conocimiento que también acompaña tu trabajo.</h2><p>Explora cursos de ergonomía para incorporar mejores prácticas a tu jornada y a tu equipo.</p><Link className="home-link" to={RUTAS.cursos}>Ver todos los cursos <Icon icon="solar:arrow-right-linear" width="18" aria-hidden /></Link></div>
       <CarruselCursos cursos={cursos} />
-    </div></section>
+    </div></section>}
 
     <section className="home-ventajas hy-contenedor" aria-label="Cómo comprar en Hycon">
       <div><Icon icon="solar:cart-large-2-linear" width="27" aria-hidden /><h3>Compra desde la web</h3><p>Explora productos, revisa sus detalles y agrégalos a tu carrito.</p></div>
-      <div><Icon icon="solar:card-2-linear" width="27" aria-hidden /><h3>Opciones de pago</h3><p>Paga con tarjeta o Yape, o coordina tu pedido por WhatsApp.</p></div>
+      <div><Icon icon="solar:card-2-linear" width="27" aria-hidden /><h3>Pago coordinado</h3><p>Registras tu pedido y coordinamos el pago contigo por WhatsApp.</p></div>
       <div><Icon icon="solar:chat-round-dots-linear" width="27" aria-hidden /><h3>Estamos para ayudarte</h3><p>Si tienes dudas sobre un producto, escríbenos antes de comprar.</p></div>
     </section>
     <section className="home-cierre hy-contenedor" aria-label="Descubre más sobre ergonomía"><div><p className="home-kicker">Lecturas para seguir aprendiendo</p><h2>Ideas y conocimiento para un trabajo más cómodo.</h2></div><Link className="home-boton home-boton-oscuro" to={RUTAS.publicaciones}>Leer publicaciones <Icon icon="solar:arrow-right-linear" width="18" aria-hidden /></Link></section>

@@ -74,7 +74,7 @@ describe('calcularFuerzaPassword', () => {
 });
 
 describe('validarRegistro', () => {
-  const base = { name: 'Ana', lastname: 'Quispe', email: 'ana@hycon.com', password: 'cafe con leche y pan' };
+  const base = { name: 'Ana', lastname: 'Quispe', email: 'ana@hycon.com', password: 'cafe con leche y pan', consentVersion: 'v1' };
 
   it('acepta un registro completo con el telefono opcional', () => {
     expect(sinErrores(validarRegistro({ ...base, phone: '' }))).toBe(true);

@@ -166,7 +166,7 @@ describe('PaginaProductos (publica)', () => {
     vi.mocked(api.listarProductosApi).mockResolvedValue(pagina([]));
     renderizar();
 
-    expect(await screen.findByText(/todavia no hay productos publicados/i)).toBeInTheDocument();
+    expect(await screen.findByText(/todavía no hay productos publicados/i)).toBeInTheDocument();
   });
 
   it('avisa si la carga falla', async () => {

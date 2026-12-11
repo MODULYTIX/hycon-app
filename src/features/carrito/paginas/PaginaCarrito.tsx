@@ -147,7 +147,7 @@ export default function PaginaCarrito() {
                 {requiereEnvio && (
                   <div className="flex justify-between gap-4">
                     <dt className="text-[#dae6e1]">Envío</dt>
-                    <dd className="text-right text-white">Se coordina al confirmar</dd>
+                    <dd className="text-right text-white">Se cotiza según el destino</dd>
                   </div>
                 )}
               </dl>
@@ -164,23 +164,17 @@ export default function PaginaCarrito() {
                 onClick={irAPagar}
                 className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 bg-white text-sm font-semibold text-[#183836] transition-colors hover:bg-[#e5eee9]"
               >
-                <Icon icon="solar:lock-keyhole-minimalistic-bold" width="17" height="17" aria-hidden />
-                Ir a pagar
+                <Icon icon="solar:bag-check-linear" width="17" height="17" aria-hidden />
+                Continuar con el pedido
               </button>
 
+              {/* Mientras no haya pasarela no se anuncia ningun medio de pago:
+                  prometer tarjeta sin poder cobrarla fue lo que nos observaron.
+                  El envio se cotiza caso por caso, asi que se dice cuando se
+                  sabra el total y que no se cobra antes de que lo acepten */}
               <p className="mt-3 text-[12px] leading-relaxed text-[#dae6e1]">
-                Paga con tarjeta o Yape. También puedes coordinar el pago por WhatsApp.
+                Los precios incluyen IGV.{requiereEnvio ? ' Te decimos cuánto cuesta el envío antes de cobrarte, y no se cobra nada hasta que lo aceptes.' : ''} Registras tu pedido y te escribimos por WhatsApp para coordinar el pago.
               </p>
-
-
-              <ul aria-label="Tarjetas aceptadas" className="mt-3 flex gap-2">
-                {['Visa', 'Mastercard', 'Amex'].map(marca => (
-                  <li key={marca} className="grid h-7 w-12 place-items-center bg-white">
-                    <span className="sr-only">{marca}</span>
-                    <Icon icon={`logos:${marca.toLowerCase()}`} width="30" height="18" aria-hidden />
-                  </li>
-                ))}
-              </ul>
             </aside>
           </div>
         )}

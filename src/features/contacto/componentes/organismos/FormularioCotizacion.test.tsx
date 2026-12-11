@@ -37,6 +37,7 @@ const rellenar = async (usuario: ReturnType<typeof userEvent.setup>) => {
   await usuario.type(screen.getByLabelText(/nombre y apellido/i), 'Ana Quispe');
   await usuario.type(screen.getByLabelText(/celular/i), '902665565');
   await usuario.type(screen.getByLabelText(/^correo$/i), 'ana@empresa.com');
+  await usuario.click(screen.getByRole('checkbox', { name: /autorizo el tratamiento/i }));
 };
 
 describe('FormularioCotizacion', () => {
@@ -67,7 +68,9 @@ describe('FormularioCotizacion', () => {
     render(<FormularioCotizacion />);
 
     expect(await screen.findByText('Levantamiento de cargas')).toBeInTheDocument();
-    expect(screen.queryByRole('checkbox')).toBeNull();
+    // El unico checkbox del formulario es el del consentimiento de datos
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName(/autorizo el tratamiento/i);
   });
 
   it('avisa de los datos de contacto que faltan o estan mal', async () => {
@@ -105,6 +108,7 @@ describe('FormularioCotizacion', () => {
           'empuje-traccion',
           'posturas-forzadas',
         ],
+        consentVersion: 'v1',
       })
     );
   });
@@ -160,5 +164,27 @@ describe('FormularioCotizacion', () => {
     // El formulario vuelve limpio
     expect(await screen.findByLabelText(/nombre y apellido/i)).toHaveValue('');
     expect(within(screen.getByRole('button', { name: /solicitar cotización/i })).queryByText(/enviando/i)).toBeNull();
+  });
+});
+
+describe('consentimiento de datos', () => {
+  it('no envia nada si no se autoriza el tratamiento', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    render(<FormularioCotizacion />);
+
+    await usuario.type(screen.getByLabelText(/nombre y apellido/i), 'Ana Quispe');
+    await usuario.type(screen.getByLabelText(/celular/i), '902665565');
+    await usuario.type(screen.getByLabelText(/^correo$/i), 'ana@empresa.com');
+    await usuario.click(screen.getByRole('button', { name: /solicitar cotización/i }));
+
+    expect(await screen.findByText(/necesitamos tu autorización/i)).toBeInTheDocument();
+    expect(api.solicitarCotizacionApi).not.toHaveBeenCalled();
+  });
+
+  it('la casilla nace desmarcada', async () => {
+    render(<FormularioCotizacion />);
+
+    // Premarcarla invalidaria el consentimiento: tiene que ser un acto expreso
+    expect(await screen.findByRole('checkbox', { name: /autorizo el tratamiento/i })).not.toBeChecked();
   });
 });

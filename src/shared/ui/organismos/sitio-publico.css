@@ -32,6 +32,8 @@
 .hy-footer-inferior a { color: #d8b77d; }
 /* Las paginas legales van juntas al pie: es donde las busca quien las busca */
 .hy-footer-direccion { display: flex; align-items: flex-start; gap: 8px; }
+/* Razon social y RUC: se leen, pero no compiten con los enlaces */
+.hy-footer-identidad { color: #8fa9a4; font-size: var(--hy-texto-menudo); }
 .hy-footer-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .hy-footer-legal a { color: #a8c1bc; }
 .hy-footer-legal a:hover { color: #d8b77d; }

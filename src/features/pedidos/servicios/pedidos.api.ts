@@ -1,16 +1,16 @@
 import { peticion } from '@/shared/utilidades/cliente-http';
 import { parametrosCuenta, type FiltrosCuenta } from '@/shared/utilidades/filtros-listado';
 import { paginaDe, type Pagina, type Paginacion } from '@/shared/utilidades/paginacion';
-import type { ItemPedido, MetodoPago, Pedido } from '@/features/pedidos/tipos/pedido.tipos';
+import type { Comprobante, ItemPedido, MetodoPago, Pedido } from '@/features/pedidos/tipos/pedido.tipos';
 
 const BASE = '/api/v1/orders';
 
 export const POR_PAGINA = 6;
 
-export const crearPedidoApi = (metodoPago: MetodoPago, items: ItemPedido[]) =>
+export const crearPedidoApi = (metodoPago: MetodoPago, items: ItemPedido[], comprobante: Comprobante) =>
   peticion<{ pedido: Pedido }>(BASE, {
     metodo: 'POST',
-    cuerpo: { metodoPago, items },
+    cuerpo: { metodoPago, items, comprobante },
     autenticada: true,
   }).then((r) => r.pedido);
 

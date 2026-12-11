@@ -69,10 +69,10 @@ export default function PaginaDevoluciones() {
       <Apartado titulo="Si no estás conforme">
         <p>
           Puedes dejar tu reclamo en el{' '}
-          <Link to={RUTAS.contactanos} className="font-medium text-primary hover:underline">
-            formulario de contacto
+          <Link to={RUTAS.libroReclamaciones} className="font-medium text-primary hover:underline">
+            Libro de Reclamaciones
           </Link>
-          . Responderemos en un plazo máximo de {EMPRESA.diasRespuestaReclamo} días.
+          . Responderemos en un plazo máximo de {EMPRESA.diasRespuestaReclamo} días hábiles.
         </p>
         <p>
           Esta política no recorta los derechos que te reconoce el Código de Protección y Defensa

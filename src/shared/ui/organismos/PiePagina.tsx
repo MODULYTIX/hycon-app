@@ -45,6 +45,6 @@ export default function PiePagina() {
         </div>
       </div>
     </div>
-    <div className="hy-footer-inferior hy-contenedor"><span>© {new Date().getFullYear()} Hycon. Todos los derechos reservados.</span><nav className="hy-footer-legal" aria-label="Información legal"><Link to={RUTAS.terminos}>Términos y condiciones</Link><Link to={RUTAS.devoluciones}>Cambios y devoluciones</Link></nav><p className="hy-footer-credito">Desarrollado por <a href="https://m3biznovatech.com/"><img src={logoM3} width={22} height={22} alt="" />M3Biznovatech</a></p></div>
+    <div className="hy-footer-inferior hy-contenedor"><span>© {new Date().getFullYear()} Hycon. Todos los derechos reservados.</span>{/* Identidad del proveedor a la vista: INDECOPI la exige y antes solo estaba dentro de los Terminos */}<span className="hy-footer-identidad">{EMPRESA.razonSocial} · RUC {EMPRESA.ruc}</span><nav className="hy-footer-legal" aria-label="Información legal"><Link to={RUTAS.terminos}>Términos y condiciones</Link><Link to={RUTAS.privacidad}>Política de Privacidad</Link><Link to={RUTAS.cookies}>Política de Cookies</Link><Link to={RUTAS.devoluciones}>Cambios y devoluciones</Link><Link to={RUTAS.libroReclamaciones}>Libro de Reclamaciones</Link></nav><p className="hy-footer-credito">Desarrollado por <a href="https://m3biznovatech.com/"><img src={logoM3} width={22} height={22} alt="" />M3Biznovatech</a></p></div>
   </footer>;
 }

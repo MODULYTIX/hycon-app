@@ -20,6 +20,7 @@ const pedidoGuardado: Pedido = {
   descuento: 12,
   total: 39.8,
   createdAt: '2026-10-07T12:00:00.000Z',
+  comprobante: { tipo: 'boleta', ruc: null, razonSocial: null },
   items: [{ tipo: 'producto', nombre: 'Caja de carton', cantidad: 2, precio: 19.9, total: 39.8 }],
 };
 
@@ -62,7 +63,9 @@ describe('ModalPago', () => {
 
     await usuario.click(screen.getByRole('button', { name: /^confirmar pedido$/i }));
 
-    await waitFor(() => expect(api.crearPedidoApi).toHaveBeenCalledWith('whatsapp', items));
+    await waitFor(() =>
+      expect(api.crearPedidoApi).toHaveBeenCalledWith('whatsapp', items, { tipo: 'boleta' })
+    );
     expect(alPagar).toHaveBeenCalledWith(pedidoGuardado);
   });
 
@@ -110,5 +113,66 @@ describe('ModalPago', () => {
     await usuario.click(boton);
 
     await waitFor(() => expect(api.crearPedidoApi).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('ModalPago: comprobante', () => {
+  beforeEach(() => {
+    vi.mocked(api.crearPedidoApi).mockResolvedValue(pedidoGuardado);
+    alPagar.mockClear();
+  });
+
+  it('por defecto pide boleta y no muestra los campos de la factura', () => {
+    renderizar();
+
+    expect(screen.getByRole('radio', { name: /boleta/i })).toBeChecked();
+    expect(screen.queryByLabelText(/^ruc$/i)).toBeNull();
+  });
+
+  it('al elegir factura pide el RUC y la razon social', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    renderizar();
+
+    await usuario.click(screen.getByRole('radio', { name: /factura/i }));
+
+    expect(screen.getByLabelText(/^ruc$/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/razón social/i)).toBeInTheDocument();
+  });
+
+  it('no registra una factura sin RUC valido', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    renderizar();
+
+    await usuario.click(screen.getByRole('radio', { name: /factura/i }));
+    await usuario.type(screen.getByLabelText(/^ruc$/i), '2060');
+    await usuario.click(screen.getByRole('button', { name: /confirmar pedido/i }));
+
+    expect(screen.getByText(/11 dígitos/i)).toBeInTheDocument();
+    expect(api.crearPedidoApi).not.toHaveBeenCalled();
+  });
+
+  it('manda la factura con el RUC y la razon social', async () => {
+    const usuario = userEvent.setup({ delay: null });
+    renderizar();
+
+    await usuario.click(screen.getByRole('radio', { name: /factura/i }));
+    await usuario.type(screen.getByLabelText(/^ruc$/i), '20601234567');
+    await usuario.type(screen.getByLabelText(/razón social/i), 'Minera del Sur SAC');
+    await usuario.click(screen.getByRole('button', { name: /confirmar pedido/i }));
+
+    await waitFor(() =>
+      expect(api.crearPedidoApi).toHaveBeenCalledWith('whatsapp', items, {
+        tipo: 'factura',
+        ruc: '20601234567',
+        razonSocial: 'Minera del Sur SAC',
+      })
+    );
+  });
+
+  it('avisa de que el IGV va incluido y de que el envio se cotiza', () => {
+    renderizar();
+
+    expect(screen.getByText(/igv incluido/i)).toBeInTheDocument();
+    expect(screen.getByText(/antes de cobrarte/i)).toBeInTheDocument();
   });
 });

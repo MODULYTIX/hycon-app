@@ -659,3 +659,35 @@ body::-webkit-scrollbar {
     display: none !important;
   }
 }
+
+/* La hoja de reclamacion se imprime sola: el consumidor tiene derecho a su
+   copia. Va en vertical, al reves que el certificado, que es apaisado. */
+@page hoja-vertical {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  .hoja-reclamacion,
+  .hoja-reclamacion * {
+    visibility: visible;
+  }
+
+  .hoja-reclamacion {
+    page: hoja-vertical;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* El acuse y los botones no forman parte de la hoja */
+  .cara-oculta-al-imprimir {
+    display: none;
+  }
+}

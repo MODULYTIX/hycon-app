@@ -257,6 +257,21 @@ describe('ModalAcceso', () => {
       expect(api.registrarApi).not.toHaveBeenCalled();
     });
 
+    it('no crea la cuenta sin autorizar el tratamiento de datos', async () => {
+      const usuario = userEvent.setup({ delay: null });
+      renderizar();
+      await irARegistro(usuario);
+
+      await usuario.type(screen.getByLabelText(/^nombre$/i), 'Ana');
+      await usuario.type(screen.getByLabelText(/^apellido$/i), 'Quispe');
+      await usuario.type(screen.getByLabelText(/correo electr[oó]nico/i), 'ana@hycon.com');
+      await usuario.type(screen.getByLabelText(/^contrase[nñ]a$/i), 'montaña roja del misti');
+      await usuario.click(screen.getByRole('button', { name: /^crear cuenta$/i }));
+
+      expect(await screen.findByText(/necesitamos tu autorización/i)).toBeInTheDocument();
+      expect(api.registrarApi).not.toHaveBeenCalled();
+    });
+
     it('registra con una contrasena valida y abre la sesion', async () => {
       const usuario = userEvent.setup({ delay: null });
       vi.mocked(api.registrarApi).mockResolvedValue({
@@ -270,6 +285,7 @@ describe('ModalAcceso', () => {
       await usuario.type(screen.getByLabelText(/^apellido$/i), 'Quispe');
       await usuario.type(screen.getByLabelText(/correo electr[oó]nico/i), 'Ana@Hycon.com');
       await usuario.type(screen.getByLabelText(/^contrase[nñ]a$/i), 'montaña roja del misti');
+      await usuario.click(screen.getByRole('checkbox', { name: /autorizo el tratamiento/i }));
       await usuario.click(screen.getByRole('button', { name: /^crear cuenta$/i }));
 
       await waitFor(() => expect(onCerrar).toHaveBeenCalled());
@@ -280,6 +296,7 @@ describe('ModalAcceso', () => {
         password: 'montaña roja del misti',
         phone: undefined,
         recordar: false,
+        consentVersion: 'v1',
       });
     });
   });

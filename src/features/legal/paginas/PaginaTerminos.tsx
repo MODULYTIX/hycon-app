@@ -100,11 +100,11 @@ export default function PaginaTerminos() {
       <Apartado titulo="10. Reclamos">
         <p>
           Si algo no salió como esperabas, escríbenos primero: casi todo se resuelve así. También
-          puedes dejar tu reclamo formal en nuestro{' '}
-          <Link to={RUTAS.contactanos} className="font-medium text-primary hover:underline">
-            formulario de contacto
+          puedes dejar tu reclamo formal en el{' '}
+          <Link to={RUTAS.libroReclamaciones} className="font-medium text-primary hover:underline">
+            Libro de Reclamaciones
           </Link>
-          . Responderemos en un plazo máximo de {EMPRESA.diasRespuestaReclamo} días.
+          . Responderemos en un plazo máximo de {EMPRESA.diasRespuestaReclamo} días hábiles.
         </p>
       </Apartado>
 

@@ -40,6 +40,8 @@ export interface DatosRegistro {
   password: string;
   phone?: string;
   recordar?: boolean;
+  // Version del texto que acepto. Se guarda para poder probar que consintio
+  consentVersion: string;
 }
 
 // Lo que el usuario puede cambiar de su perfil. El correo no se edita desde aqui.

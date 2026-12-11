@@ -42,7 +42,7 @@ export default function RejillaCursos({
       <div className="bg-white border border-g-20">
         <EstadoVacio
           icono="solar:diploma-linear"
-          titulo={filtrado ? "No encontramos cursos" : "Todavia no hay cursos publicados"}
+          titulo={filtrado ? "No encontramos cursos" : "Todavía no hay cursos publicados"}
           descripcion={filtrado ? "Prueba otros filtros o pulsa Limpiar para ver todo el catálogo." : "Estamos preparando la primera tanda de cursos. Vuelve pronto."}
         />
       </div>

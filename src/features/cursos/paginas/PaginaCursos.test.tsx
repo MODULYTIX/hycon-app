@@ -139,7 +139,7 @@ describe('PaginaCursos (publica)', () => {
     vi.mocked(api.listarCursosApi).mockResolvedValue(pagina([]));
     renderizar();
 
-    expect(await screen.findByText(/todavia no hay cursos publicados/i)).toBeInTheDocument();
+    expect(await screen.findByText(/todavía no hay cursos publicados/i)).toBeInTheDocument();
   });
 
   it('pagina los cursos cuando hay mas de 6', async () => {

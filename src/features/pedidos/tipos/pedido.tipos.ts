@@ -9,6 +9,13 @@ export interface LineaPedido {
   total: number;
 }
 
+/** Comprobante que pide el cliente. La factura necesita RUC y razon social. */
+export interface Comprobante {
+  tipo: 'boleta' | 'factura';
+  ruc?: string;
+  razonSocial?: string;
+}
+
 export interface Pedido {
   uuid: string;
   // Codigo corto que ve el cliente, por ejemplo PED-0192F0
@@ -19,6 +26,7 @@ export interface Pedido {
   descuento: number;
   total: number;
   createdAt: string;
+  comprobante: { tipo: string; ruc: string | null; razonSocial: string | null };
   items: LineaPedido[];
 }
 

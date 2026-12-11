@@ -32,7 +32,7 @@ export default function RejillaProductos({ productos, vista = 'grilla', cargando
       <div className="rounded-xl bg-white ring-1 ring-g-20">
         <EstadoVacio
           icono="solar:box-linear"
-          titulo={filtrado ? "No encontramos productos" : "Todavia no hay productos publicados"}
+          titulo={filtrado ? "No encontramos productos" : "Todavía no hay productos publicados"}
           descripcion={filtrado ? "Prueba otros filtros o pulsa Quitar filtros para ver todo el catálogo." : "Estamos preparando el catalogo. Vuelve pronto o escribenos por WhatsApp."}
         />
       </div>

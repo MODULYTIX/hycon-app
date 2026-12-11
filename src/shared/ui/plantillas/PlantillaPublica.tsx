@@ -4,6 +4,7 @@ import type { Location, NavigationType } from 'react-router-dom';
 import Hero from '@/features/home/componentes/organismos/Hero';
 import Encabezado from '@/shared/ui/organismos/Encabezado';
 import PiePagina from '@/shared/ui/organismos/PiePagina';
+import AvisoCookies from '@/features/legal/componentes/AvisoCookies';
 import LimiteDeError from '@/app/errores/LimiteDeError';
 import { NAVEGACION_PRINCIPAL } from '@/app/rutas/rutas';
 
@@ -180,6 +181,7 @@ class VistaPublica extends Component<Props, object, VistaAnterior | null> {
           <div ref={this.salida} className="hy-salida-contenido" aria-hidden="true" inert />
         </main>
         <PiePagina />
+        <AvisoCookies />
       </div>
     );
   }

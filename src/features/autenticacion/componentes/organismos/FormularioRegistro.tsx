@@ -5,6 +5,8 @@ import Boton from '@/shared/ui/atomos/Boton';
 import IndicadorFuerza from '@/features/autenticacion/componentes/atomos/IndicadorFuerza';
 import CampoContrasena from '@/features/autenticacion/componentes/moleculas/CampoContrasena';
 import CasillaRecordar from '@/features/autenticacion/componentes/moleculas/CasillaRecordar';
+import CasillaConsentimiento from '@/features/legal/componentes/CasillaConsentimiento';
+import { VERSION_CONSENTIMIENTO } from '@/features/legal/consentimiento';
 import { useAutenticacion } from '@/features/autenticacion/hooks/useAutenticacion';
 import {
   sinErrores,
@@ -28,6 +30,8 @@ export default function FormularioRegistro({ onExito }: { onExito: (usuario: Usu
 
   const [valores, setValores] = useState(VALORES_INICIALES);
   const [recordar, setRecordar] = useState(false);
+  const [consiente, setConsiente] = useState(false);
+  const [errorConsentimiento, setErrorConsentimiento] = useState<string | undefined>();
   const [errores, setErrores] = useState<ErroresRegistro>({});
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -49,12 +53,15 @@ export default function FormularioRegistro({ onExito }: { onExito: (usuario: Usu
       password: valores.password,
       phone: valores.phone.trim() || undefined,
       recordar,
+      consentVersion: VERSION_CONSENTIMIENTO,
     };
 
     const encontrados = validarRegistro(datos);
     setErrores(encontrados);
     setErrorGeneral(null);
-    if (!sinErrores(encontrados)) return;
+    // Sin consentimiento no hay cuenta: la ley pide que sea previo y expreso
+    setErrorConsentimiento(consiente ? undefined : 'Necesitamos tu autorización para crear la cuenta');
+    if (!sinErrores(encontrados) || !consiente) return;
 
     setEnviando(true);
     try {
@@ -127,6 +134,16 @@ export default function FormularioRegistro({ onExito }: { onExito: (usuario: Usu
         error={errores.password}
         onChange={(evento) => cambiar('password', evento.target.value)}
         ayuda={<IndicadorFuerza valor={valores.password} datos={valores} />}
+      />
+
+      <CasillaConsentimiento
+        id="registro-consentimiento"
+        marcada={consiente}
+        error={errorConsentimiento}
+        onCambiar={(marcada) => {
+          setConsiente(marcada);
+          if (marcada) setErrorConsentimiento(undefined);
+        }}
       />
 
       <CasillaRecordar id="registro-recordar" marcada={recordar} onCambiar={setRecordar} />

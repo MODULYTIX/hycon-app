@@ -29,4 +29,6 @@ export interface DatosCotizacion {
   email: string;
   message?: string;
   evaluaciones: string[];
+  // Version del texto de privacidad que acepto quien pide la cotizacion
+  consentVersion: string;
 }

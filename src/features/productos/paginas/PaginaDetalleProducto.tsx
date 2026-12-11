@@ -202,6 +202,10 @@ export default function PaginaDetalleProducto() {
             <p className="text-[2.75rem] font-medium leading-none tracking-tight text-primary sm:text-5xl">{formatearPrecio(precioFinal)}</p>
             {enOferta && <p className="text-sm text-g-50"><span className="sr-only">Precio anterior: </span><s>{formatearPrecio(producto.price)}</s></p>}
           </div>
+          {/* Decir si el precio lleva impuestos es obligatorio y antes solo
+              aparecia dentro de los Terminos, donde no lo lee nadie */}
+          <p className="mt-2 text-xs text-g-50">IGV incluido. El envío se cotiza aparte.</p>
+
           <p className="mt-4 inline-flex items-center gap-2 text-xs text-g-60">
             <span className={`h-1.5 w-1.5 rounded-full ${sinStock ? 'bg-g-40' : 'bg-primary'}`} aria-hidden />
             {sinStock ? 'Agotado por el momento' : `${producto.stock} unidades disponibles`}

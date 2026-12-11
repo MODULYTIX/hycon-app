@@ -14,8 +14,8 @@ export const EMPRESA = {
   correo: 'info@hycon.lat',
   telefono: '987 704 197',
   whatsapp: 'https://wa.me/51987704197',
-  // Dias calendario para resolver un reclamo. INDECOPI fija 15 dias habiles
-  // como maximo; se puede prometer menos, nunca mas.
+  // Dias habiles para responder un reclamo. La Ley 31435 fija 15 habiles
+  // improrrogables como maximo; se puede prometer menos, nunca mas.
   diasRespuestaReclamo: 15,
   // Dias para devolver un producto fisico sin usar
   diasDevolucionProducto: 7,

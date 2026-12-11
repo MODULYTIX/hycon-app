@@ -199,6 +199,19 @@ export default function PaginaAulaCurso() {
 
       <main className="order-1 min-w-0 flex-1 lg:order-2">
         <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-g-20 bg-white/95 px-3 py-2.5 backdrop-blur sm:px-5">
+          {/* Lo primero de la barra y con flecha: desde el aula no habia forma
+              evidente de volver, y en movil solo se veia un icono suelto */}
+          <Link
+            to={RUTAS.panelCursos}
+            aria-label="Volver a mis cursos"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-g-70 transition-colors hover:bg-g-5 hover:text-primary"
+          >
+            <Icon icon="solar:alt-arrow-left-linear" width="18" height="18" aria-hidden />
+            <span className="hidden sm:inline">Mis cursos</span>
+          </Link>
+
+          <span aria-hidden className="h-5 w-px shrink-0 bg-g-20" />
+
           <button
             type="button"
             onClick={() => setPanelAbierto((previo) => !previo)}
@@ -211,7 +224,7 @@ export default function PaginaAulaCurso() {
               height="18"
               aria-hidden
             />
-            Contenido
+            <span className="hidden sm:inline">Contenido</span>
           </button>
 
           <span aria-hidden className="h-5 w-px shrink-0 bg-g-20" />
@@ -221,14 +234,6 @@ export default function PaginaAulaCurso() {
             className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-g-80 transition-colors hover:text-primary"
           >
             {curso.name}
-          </Link>
-
-          <Link
-            to={RUTAS.panelCursos}
-            className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-g-20 px-3 text-[13px] font-medium text-g-70 transition-colors hover:border-primary hover:text-primary"
-          >
-            <Icon icon="solar:diploma-linear" width="16" height="16" aria-hidden />
-            <span className="hidden sm:inline">Mis cursos</span>
           </Link>
         </div>
 
