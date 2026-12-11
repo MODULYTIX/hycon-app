@@ -21,8 +21,11 @@ export const EMPRESA = {
   diasDevolucionProducto: 7,
 } as const;
 
-export const hayDatosPendientes = (): boolean =>
-  Object.values(EMPRESA).some((valor) => valor === 'PENDIENTE');
+/** Que datos siguen sin rellenar. Vacio quiere decir listo para publicar. */
+export const camposPendientes = (): string[] =>
+  Object.entries(EMPRESA)
+    .filter(([, valor]) => String(valor) === 'PENDIENTE')
+    .map(([clave]) => clave);
 
 /** Enlace de WhatsApp, con un mensaje ya escrito si se le pasa uno. */
 export const enlaceWhatsapp = (mensaje?: string): string =>
